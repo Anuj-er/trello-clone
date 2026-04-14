@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Trello Dark Theme Palette */
+  --ds-surface: #1d2125;
+  --ds-surface-overlay: #282e33;
+  --ds-surface-raised: #22272b;
+  --ds-surface-sunken: #161a1d;
+  --ds-surface-hovered: #a6c5e229;
+  --ds-background-input: #22272b;
+  --ds-background-neutral: #a1bdd914;
+  --ds-background-neutral-hovered: #a6c5e229;
+  --ds-background-neutral-bold: #596773;
+  --ds-background-brand-bold: #579dff;
+  --ds-background-brand-bold-hovered: #85b8ff;
+  --ds-background-selected: #1c2b41;
+  --ds-background-selected-bold: #579dff;
+  --ds-text: #b6c2cf;
+  --ds-text-subtle: #8c9bab;
+  --ds-text-inverse: #1d2125;
+  --ds-text-disabled: #5a6977;
+  --ds-text-brand: #579dff;
+  --ds-link: #579dff;
+  --ds-border: #a6c5e229;
+  --ds-border-focused: #579dff;
+  --ds-icon: #9fadbc;
+  --ds-icon-subtle: #738496;
+  
+  /* List Colors */
+  --list-bg: #101204;
+  --card-bg: #22272b;
+  --card-bg-hover: #282e33;
+  
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background-color: var(--ds-surface);
+  color: var(--ds-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  cursor: pointer;
+  background: none;
+}
+
+input, textarea {
+  font-family: inherit;
+  outline: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Custom Scrollbar - Dark Theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #455060;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #596773;
+}
