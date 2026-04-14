@@ -1,0 +1,18 @@
+# logs
+logs
+*.log
+npm-debug.log*
+
+# dependencies
+node_modules/
+package-lock.json
+
+# environment variables
+.env
+.env.local
+
+# Database
+prisma/*.db
+
+# misc
+.DS_Store
