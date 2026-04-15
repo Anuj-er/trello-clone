@@ -1,0 +1,97 @@
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background-color: var(--ds-surface);
+  border-right: 1px solid var(--ds-border);
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0;
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* Navigation Items */
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 16px;
+  margin: 0 8px;
+  border-radius: 8px;
+  color: var(--ds-text);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.1s;
+  text-decoration: none;
+}
+.navItem:hover {
+  background: var(--ds-background-neutral-hovered);
+}
+.navItem.active {
+  background: var(--ds-background-selected);
+  color: var(--ds-text-brand);
+}
+.navItem.active .navIcon {
+  color: var(--ds-text-brand);
+}
+.navIcon {
+  color: var(--ds-icon);
+  flex-shrink: 0;
+}
+
+.divider {
+  height: 1px;
+  background: var(--ds-border);
+  margin: 8px 16px;
+}
+
+/* Workspaces Section */
+.sectionLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-text-subtle);
+  padding: 8px 16px;
+  letter-spacing: 0.04em;
+}
+
+.workspaceItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.workspaceItem:hover {
+  background: var(--ds-background-neutral-hovered);
+}
+
+.workspaceLogo {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #7c5cfc 0%, #cd519d 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.workspaceName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ds-text);
+  flex: 1;
+}
+
+.chevron {
+  color: var(--ds-icon-subtle);
+  transition: transform 0.2s;
+}
+.chevronOpen {
+  transform: rotate(180deg);
+}
