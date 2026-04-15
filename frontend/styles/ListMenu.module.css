@@ -1,0 +1,171 @@
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+}
+
+.menu {
+  width: 304px;
+  background: #282e33;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  overflow: hidden;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+/* Header */
+.menuHeader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  position: relative;
+  border-bottom: 1px solid #a6c5e229;
+}
+
+.menuTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #8c9bab;
+}
+
+.menuCloseBtn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: #8c9bab;
+  cursor: pointer;
+}
+.menuCloseBtn:hover {
+  background: #a6c5e229;
+  color: #b6c2cf;
+}
+
+/* Menu Items */
+.menuItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #b6c2cf;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.menuItem:hover {
+  background: #a1bdd914;
+  color: #b6c2cf;
+}
+
+.menuDivider {
+  height: 1px;
+  background: #a6c5e229;
+  margin: 4px 0;
+}
+
+/* Collapsible Section Header */
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #b6c2cf;
+  cursor: pointer;
+}
+.sectionHeader:hover {
+  background: #a1bdd914;
+}
+
+.premiumBadge {
+  font-size: 10px;
+  font-weight: 700;
+  color: #e2b203;
+  border: 1px solid #e2b203;
+  border-radius: 3px;
+  padding: 1px 6px;
+  letter-spacing: 0.05em;
+  margin-left: 8px;
+}
+
+.chevron {
+  color: #8c9bab;
+  transition: transform 0.2s;
+}
+.chevronUp {
+  transform: rotate(180deg);
+}
+
+/* Color Picker */
+.colorGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.colorSwatch {
+  width: 100%;
+  aspect-ratio: 1.4;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+}
+.colorSwatch:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 2px #579dff;
+}
+.colorSwatch.selected {
+  border-color: #579dff;
+}
+
+.removeColorBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: calc(100% - 24px);
+  margin: 4px 12px 8px;
+  padding: 8px;
+  background: #a1bdd914;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #b6c2cf;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.removeColorBtn:hover {
+  background: #a6c5e229;
+}
+
+/* Automation items */
+.automationItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #b6c2cf;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.automationItem:hover {
+  background: #a1bdd914;
+}

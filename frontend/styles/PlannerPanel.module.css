@@ -1,0 +1,172 @@
+.planner {
+  width: 100%;
+  background: #1d2125;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* Header */
+.header {
+  padding: 24px 24px 16px;
+  text-align: center;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #b6c2cf;
+  margin-bottom: 12px;
+}
+
+.desc {
+  font-size: 14px;
+  color: #8c9bab;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.premiumNote {
+  font-size: 14px;
+  color: #8c9bab;
+  margin-bottom: 8px;
+}
+
+.premiumLabel {
+  color: #e2b203;
+  font-weight: 600;
+}
+
+.privacyNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #596773;
+  margin-bottom: 16px;
+}
+
+.connectBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #579dff;
+  color: #1d2125;
+  padding: 8px 16px;
+  border-radius: 3px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.1s;
+  margin-bottom: 12px;
+}
+.connectBtn:hover {
+  background: #85b8ff;
+}
+
+/* Calendar Section */
+.calendar {
+  flex: 1;
+  padding: 0 12px 12px;
+  border-top: 1px solid #a6c5e229;
+}
+
+.dayHeader {
+  padding: 12px 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.dayLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8c9bab;
+  text-transform: uppercase;
+}
+
+.dayNumber {
+  font-size: 28px;
+  font-weight: 700;
+  color: #b6c2cf;
+}
+
+/* Time Grid */
+.timeGrid {
+  position: relative;
+}
+
+.timeRow {
+  display: flex;
+  align-items: flex-start;
+  min-height: 48px;
+  border-top: 1px solid #a6c5e229;
+}
+
+.timeLabel {
+  width: 40px;
+  font-size: 11px;
+  color: #596773;
+  padding-top: 4px;
+  flex-shrink: 0;
+  text-align: right;
+  padding-right: 8px;
+}
+
+.timeSlot {
+  flex: 1;
+  min-height: 48px;
+  position: relative;
+}
+
+/* Events */
+.event {
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eventGreen {
+  background: rgba(75, 206, 151, 0.2);
+  color: #4bce97;
+  border-left: 3px solid #4bce97;
+}
+
+.eventPurple {
+  background: rgba(159, 143, 239, 0.25);
+  color: #9f8fef;
+  border-left: 3px solid #9f8fef;
+  min-height: 80px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 8px;
+}
+
+.eventRed {
+  background: rgba(248, 113, 104, 0.2);
+  color: #f87168;
+  border-left: 3px solid #f87168;
+}
+
+.eventIcons {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.eventIcon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
