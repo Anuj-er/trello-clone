@@ -1,0 +1,105 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+}
+
+.card {
+  width: 300px;
+  background: #282e33;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  overflow: hidden;
+}
+
+/* Blue banner */
+.banner {
+  height: 60px;
+  background: linear-gradient(135deg, #579dff 0%, #85b8ff 100%);
+  position: relative;
+}
+
+.closeBtn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: #1d2125;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.closeBtn:hover {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+/* Avatar */
+.avatarWrapper {
+  display: flex;
+  justify-content: flex-start;
+  padding: 0 20px;
+  margin-top: -28px;
+  position: relative;
+  z-index: 1;
+}
+
+.avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #e2b203;
+  color: #1d2125;
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #282e33;
+}
+
+/* Info */
+.info {
+  padding: 8px 20px 4px;
+}
+
+.name {
+  font-size: 18px;
+  font-weight: 500;
+  color: #b6c2cf;
+}
+
+.username {
+  font-size: 14px;
+  color: #8c9bab;
+  margin-top: 2px;
+}
+
+/* Actions */
+.actions {
+  padding: 12px 0 8px;
+}
+
+.actionItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 20px;
+  font-size: 14px;
+  color: #b6c2cf;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.actionItem:hover {
+  background: rgba(166, 197, 226, 0.16);
+}
+
+.divider {
+  height: 1px;
+  background: rgba(166, 197, 226, 0.16);
+  margin: 4px 12px;
+}
