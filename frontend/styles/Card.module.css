@@ -1,0 +1,126 @@
+.cardWrapper {
+  background-color: #22272b;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+  border: 1px solid transparent;
+  transition: border-color 0.1s, background-color 0.1s;
+}
+
+.cardWrapper:hover {
+  border-color: #579dff;
+  background-color: #282e33;
+}
+
+/* Edit pencil on hover */
+.editBtn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #282e33;
+  color: #8c9bab;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  z-index: 2;
+}
+.cardWrapper:hover .editBtn {
+  display: flex;
+}
+.editBtn:hover {
+  background: #1d2125;
+  color: #b6c2cf;
+}
+
+/* Labels - small colored bars like Trello */
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+
+.label {
+  height: 8px;
+  min-width: 40px;
+  border-radius: 4px;
+}
+
+/* Title */
+.title {
+  font-size: 14px;
+  color: #b6c2cf;
+  line-height: 20px;
+  word-wrap: break-word;
+}
+
+/* Badges row */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #8c9bab;
+  font-size: 12px;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  line-height: 1;
+}
+
+/* Due date badge states */
+.badgeOverdue {
+  color: #1d2125;
+  background: #f87168;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+.badgeDueSoon {
+  color: #1d2125;
+  background: #f5cd47;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+.badgeComplete {
+  color: #1d2125;
+  background: #4bce97;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+/* Members */
+.members {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.memberAvatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin-left: -4px;
+  border: 2px solid #22272b;
+}
+.memberAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
