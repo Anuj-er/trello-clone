@@ -1,0 +1,330 @@
+/* Outer container */
+.boardOuter {
+  display: flex;
+  height: calc(100vh - 48px - 24px);
+  overflow: hidden;
+  gap: 6px;
+  padding: 6px 6px 0 6px;
+  background: #1d2125;
+  position: relative;
+  transition: gap 0.3s ease, padding 0.3s ease;
+}
+
+/* When only one panel is visible, no padding/gap - full bleed */
+.boardOuterSingle {
+  gap: 0;
+  padding: 0;
+}
+
+/* Panel wrapper - capsule shape */
+.panel {
+  border-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border: 1px solid rgba(166, 197, 226, 0.16);
+  animation: slideIn 0.2s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.panelClosing {
+  animation: slideOut 0.18s ease-in forwards;
+}
+
+@keyframes slideOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}
+
+/* Board panel when it's the only one - full bleed, no rounding */
+.panelFull {
+  border-radius: 0;
+  animation: slideIn 0.2s ease-out;
+}
+
+/* Resizer handle */
+.resizer {
+  width: 4px;
+  cursor: col-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  z-index: 5;
+  transition: background 0.15s;
+  position: relative;
+}
+.resizer:hover {
+  background: #579dff;
+}
+.resizerActive {
+  background: #579dff;
+}
+.resizerDot {
+  display: none;
+}
+
+/* Board Panel */
+.boardWrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  min-width: 300px;
+}
+
+/* Board Header */
+.boardHeader {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  background: rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(4px);
+  flex-shrink: 0;
+}
+
+.boardHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.boardTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.boardTitle:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.boardViewIcon {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255, 255, 255, 0.8);
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.boardViewIcon:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.boardHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.boardIconBtn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.boardIconBtn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.shareBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ds-text-inverse);
+  background: var(--ds-background-neutral-bold);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.shareBtn:hover {
+  background: #738496;
+}
+
+.memberAvatarSmall {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+}
+.memberAvatarSmall img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Canvas */
+.canvas {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  position: relative;
+}
+
+.listsContainer {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px 8px;
+  height: 100%;
+  gap: 12px;
+}
+
+/* Add Another List */
+.addListBtn {
+  background: rgba(255, 255, 255, 0.24);
+  color: white;
+  min-width: 272px;
+  width: 272px;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: left;
+  font-weight: 500;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+.addListBtn:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.addListForm {
+  background: var(--ds-surface-raised, #282e33);
+  min-width: 272px;
+  width: 272px;
+  border-radius: 12px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 1px 1px rgba(0,0,0,0.1), 0 0 0 1px rgba(166, 197, 226, 0.16);
+  flex-shrink: 0;
+}
+
+.addListInput {
+  background: var(--ds-background-input, #22272b);
+  border: 1px solid var(--ds-border, #A6C5E229);
+  color: var(--ds-text, #b6c2cf);
+  border-radius: 3px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.addListInput:focus {
+  outline: 2px solid #579dff;
+  border-color: transparent;
+}
+
+.addListActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.addListSubmit {
+  background: #579dff;
+  color: #1d2125;
+  border: none;
+  border-radius: 3px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.addListSubmit:hover {
+  background: #85b8ff;
+}
+
+.addListCancel {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ds-icon, #9fadbc);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.addListCancel:hover {
+  background: var(--ds-background-neutral-hovered, #A6C5E229);
+}
+
+/* Bottom Tab Bar — always centered on viewport */
+.bottomBar {
+  position: fixed;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  background: var(--ds-surface-raised);
+  border-radius: 50px;
+  padding: 5px;
+  gap: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(166, 197, 226, 0.12);
+  z-index: 100;
+}
+
+.tabBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ds-text);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  position: relative;
+}
+.tabBtn:hover {
+  background: var(--ds-background-neutral-hovered);
+}
+.tabBtn.active {
+  background: #579dff;
+  color: #1d2125;
+}
+.tabIcon {
+  color: var(--ds-icon);
+}
+.tabBtn.active .tabIcon {
+  color: #1d2125;
+}

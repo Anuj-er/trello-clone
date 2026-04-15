@@ -1,0 +1,271 @@
+.listWrapper {
+  width: 272px;
+  min-width: 272px;
+  background-color: #101204;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 40px);
+  overflow: hidden;
+}
+
+/* Collapsed State */
+.listCollapsed {
+  width: 40px;
+  min-width: 40px;
+  background-color: #101204;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0;
+  max-height: calc(100% - 40px);
+  transition: background 0.1s;
+}
+.listCollapsed:hover {
+  background: #1a1d18;
+}
+
+.collapsedTitle {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 14px;
+  font-weight: 600;
+  color: #b6c2cf;
+  padding: 8px 4px;
+  white-space: nowrap;
+}
+
+.collapsedCount {
+  font-size: 11px;
+  color: #8c9bab;
+  margin-top: 8px;
+}
+
+/* List Header */
+.listHeader {
+  padding: 8px 8px 0 8px;
+  flex-shrink: 0;
+}
+
+.listHeaderInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+}
+
+.listTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #b6c2cf;
+  flex: 1;
+  cursor: pointer;
+}
+
+.listTitleInput {
+  flex: 1;
+  background: #22272b;
+  border: 1px solid #579dff;
+  color: #b6c2cf;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 2px 4px;
+  border-radius: 3px;
+  margin-right: 4px;
+}
+.listTitleInput:focus {
+  outline: none;
+}
+
+.listHeaderActions {
+  display: flex;
+  gap: 2px;
+  position: relative;
+}
+
+.listActionBtn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: #8c9bab;
+  cursor: pointer;
+  transition: background 0.1s;
+  position: relative;
+}
+
+/* Tooltip */
+.listActionBtn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: -32px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #9fadbc;
+  color: #1d2125;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 10;
+}
+.listActionBtn:hover::after {
+  opacity: 1;
+}
+.listActionBtn:hover {
+  background: rgba(166, 197, 226, 0.16);
+}
+
+/* Cards Container */
+.cardsContainer {
+  padding: 0 8px;
+  overflow-y: auto;
+  min-height: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.cardsContainer::-webkit-scrollbar {
+  width: 6px;
+}
+.cardsContainer::-webkit-scrollbar-thumb {
+  background: #455060;
+  border-radius: 3px;
+}
+
+/* Footer Buttons */
+.listFooter {
+  flex-shrink: 0;
+}
+
+.addCardRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 8px 8px;
+}
+
+.addCardBtn {
+  padding: 8px 12px;
+  color: #8c9bab;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.1s;
+  flex: 1;
+}
+.addCardBtn:hover {
+  background: rgba(166, 197, 226, 0.16);
+  color: #b6c2cf;
+}
+
+.addCardForm {
+  padding: 0 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.addCardTextarea {
+  background: #22272b;
+  border: 1px solid transparent;
+  color: #b6c2cf;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  min-height: 64px;
+  resize: vertical;
+  line-height: 1.5;
+  box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+}
+.addCardTextarea:focus {
+  outline: none;
+}
+
+.addCardActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.addCardSubmit {
+  background: #579dff;
+  color: #1d2125;
+  border: none;
+  border-radius: 3px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.addCardSubmit:hover {
+  background: #85b8ff;
+}
+
+.addCardCancel {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9fadbc;
+  border-radius: 3px;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+.addCardCancel:hover {
+  background: rgba(166, 197, 226, 0.16);
+}
+
+.templateIconBtn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: #8c9bab;
+  cursor: pointer;
+  transition: background 0.1s;
+  position: relative;
+  flex-shrink: 0;
+}
+.templateIconBtn:hover {
+  background: rgba(166, 197, 226, 0.16);
+  color: #b6c2cf;
+}
+.templateIconBtn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: -32px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #9fadbc;
+  color: #1d2125;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 10;
+}
+.templateIconBtn:hover::after {
+  opacity: 1;
+}

@@ -1,0 +1,473 @@
+"use client";
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import styles from '../styles/Board.module.css';
+import { Plus, Star, Zap, Filter, ArrowUpDown, MoreHorizontal, Users, Inbox, CalendarDays, Kanban, LayoutGrid, ChevronDown } from 'lucide-react';
+import List from './List';
+import InboxPanel from './InboxPanel';
+import PlannerPanel from './PlannerPanel';
+import FilterPanel from './FilterPanel';
+import ViewsMenu from './ViewsMenu';
+import MemberCard from './MemberCard';
+import { DragDropContext, Droppable } from '@hello-pangea/dnd';
+import { API_URL } from '../lib/config';
+
+function Resizer({ onDrag }) {
+  const [dragging, setDragging] = useState(false);
+  const startXRef = useRef(0);
+
+  const handleMouseDown = (e) => {
+    e.preventDefault();
+    startXRef.current = e.clientX;
+    setDragging(true);
+
+    const handleMouseMove = (e) => {
+      const delta = e.clientX - startXRef.current;
+      onDrag(delta);
+    };
+
+    const handleMouseUp = () => {
+      setDragging(false);
+      onDrag(null); // signal drag end
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+  };
+
+  return (
+    <div
+      className={`${styles.resizer} ${dragging ? styles.resizerActive : ''}`}
+      onMouseDown={handleMouseDown}
+    >
+      <div className={styles.resizerDot} />
+    </div>
+  );
+}
+
+export default function Board({ boardId }) {
+  const router = useRouter();
+  const [board, setBoard] = useState(null);
+  const [lists, setLists] = useState([]);
+  const [boardFilter, setBoardFilter] = useState({
+    keyword: '',
+    noMembers: false,
+    assignedToMe: false,
+    noDates: false,
+    overdue: false,
+    dueDay: false,
+    dueWeek: false,
+    dueMonth: false,
+    noLabels: false,
+    labelColors: [],
+  });
+  const [loading, setLoading] = useState(true);
+  const [showInbox, setShowInbox] = useState(false);
+  const [showPlanner, setShowPlanner] = useState(false);
+  const [inboxWidth, setInboxWidth] = useState(280);
+  const [plannerWidth, setPlannerWidth] = useState(320);
+  const inboxBaseWidth = useRef(280);
+  const plannerBaseWidth = useRef(320);
+
+  const [addingList, setAddingList] = useState(false);
+  const [newListTitle, setNewListTitle] = useState('');
+
+  const [showBoard, setShowBoard] = useState(true);
+  const [showFilter, setShowFilter] = useState(false);
+  const [showViews, setShowViews] = useState(false);
+  const [showMemberCard, setShowMemberCard] = useState(false);
+  const filterBtnRef = useRef(null);
+  const viewsBtnRef = useRef(null);
+  const memberBtnRef = useRef(null);
+
+  const fetchBoard = async () => {
+    try {
+      let data;
+      if (boardId) {
+        const res = await fetch(`${API_URL}/api/boards/${boardId}`);
+        data = await res.json();
+        setBoard(data);
+        setLists(data.lists || []);
+      } else {
+        const res = await fetch(`${API_URL}/api/boards`);
+        const allBoards = await res.json();
+        if (allBoards && allBoards.length > 0) {
+          setBoard(allBoards[0]);
+          setLists(allBoards[0].lists || []);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to fetch board", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const user = localStorage.getItem('trello_user');
+    if (!user) { router.replace('/login'); return; }
+    fetchBoard();
+  }, []);
+
+  const handleInboxDrag = useCallback((delta) => {
+    if (delta === null) {
+      inboxBaseWidth.current = inboxWidth;
+      return;
+    }
+    const newW = Math.max(200, Math.min(500, inboxBaseWidth.current + delta));
+    setInboxWidth(newW);
+  }, [inboxWidth]);
+
+  const handlePlannerDrag = useCallback((delta) => {
+    if (delta === null) {
+      plannerBaseWidth.current = plannerWidth;
+      return;
+    }
+    const newW = Math.max(200, Math.min(600, plannerBaseWidth.current + delta));
+    setPlannerWidth(newW);
+  }, [plannerWidth]);
+
+  const onDragEnd = async (result) => {
+    const { destination, source, type, draggableId } = result;
+    if (!destination) return;
+    if (destination.droppableId === source.droppableId && destination.index === source.index) return;
+
+    if (type === 'list') {
+      const newLists = Array.from(lists);
+      const [moved] = newLists.splice(source.index, 1);
+      newLists.splice(destination.index, 0, moved);
+      newLists.forEach((list, index) => { list.position = (index + 1) * 1000; });
+      setLists(newLists);
+      try {
+        await fetch(`${API_URL}/api/lists/${moved.id}/position`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ position: newLists[destination.index].position })
+        });
+      } catch (err) { fetchBoard(); }
+      return;
+    }
+
+    if (type === 'card') {
+      const sourceListIndex = lists.findIndex(l => l.id === source.droppableId);
+      const destListIndex = lists.findIndex(l => l.id === destination.droppableId);
+      const sourceList = lists[sourceListIndex];
+      const destList = lists[destListIndex];
+
+      if (source.droppableId === destination.droppableId) {
+        const newCards = Array.from(sourceList.cards);
+        const [movedCard] = newCards.splice(source.index, 1);
+        newCards.splice(destination.index, 0, movedCard);
+        newCards.forEach((c, idx) => c.position = (idx + 1) * 1000);
+        const newLists = [...lists];
+        newLists[sourceListIndex] = { ...sourceList, cards: newCards };
+        setLists(newLists);
+        try {
+          await fetch(`${API_URL}/api/cards/${draggableId}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ listId: destination.droppableId, position: newCards[destination.index].position })
+          });
+        } catch (err) { fetchBoard(); }
+      } else {
+        const sourceCards = Array.from(sourceList.cards);
+        const destCards = Array.from(destList.cards);
+        const [movedCard] = sourceCards.splice(source.index, 1);
+        movedCard.listId = destination.droppableId;
+        destCards.splice(destination.index, 0, movedCard);
+        destCards.forEach((c, idx) => c.position = (idx + 1) * 1000);
+        const newLists = [...lists];
+        newLists[sourceListIndex] = { ...sourceList, cards: sourceCards };
+        newLists[destListIndex] = { ...destList, cards: destCards };
+        setLists(newLists);
+        try {
+          await fetch(`${API_URL}/api/cards/${draggableId}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ listId: destination.droppableId, position: destCards[destination.index].position })
+          });
+        } catch (err) { fetchBoard(); }
+      }
+    }
+  };
+
+  const handleCreateList = async () => {
+    if (!newListTitle.trim()) {
+      setAddingList(false);
+      return;
+    }
+    try {
+      await fetch(`${API_URL}/api/lists`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: newListTitle, boardId: board.id })
+      });
+      setNewListTitle('');
+      setAddingList(false);
+      fetchBoard();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDeleteList = async (listId) => {
+    try {
+      await fetch(`${API_URL}/api/lists/${listId}`, {
+        method: 'DELETE'
+      });
+      fetchBoard();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const [closingInbox, setClosingInbox] = useState(false);
+  const [closingPlanner, setClosingPlanner] = useState(false);
+  const [closingBoard, setClosingBoard] = useState(false);
+  const ANIM_MS = 180;
+
+  // Toggle helpers with close animation
+  const toggleInbox = () => {
+    if (showInbox) {
+      if (!showPlanner && !showBoard) return;
+      setClosingInbox(true);
+      setTimeout(() => { setShowInbox(false); setClosingInbox(false); }, ANIM_MS);
+    } else {
+      setShowInbox(true);
+    }
+  };
+  const togglePlanner = () => {
+    if (showPlanner) {
+      if (!showInbox && !showBoard) return;
+      setClosingPlanner(true);
+      setTimeout(() => { setShowPlanner(false); setClosingPlanner(false); }, ANIM_MS);
+    } else {
+      setShowPlanner(true);
+    }
+  };
+  const toggleBoard = () => {
+    if (showBoard) {
+      if (!showInbox && !showPlanner) return;
+      setClosingBoard(true);
+      setTimeout(() => { setShowBoard(false); setClosingBoard(false); }, ANIM_MS);
+    } else {
+      setShowBoard(true);
+    }
+  };
+
+  if (loading) return <div style={{ color: 'white', padding: 40, textAlign: 'center' }}>Loading board...</div>;
+  if (!board) return <div style={{ color: 'white', padding: 40, textAlign: 'center' }}>No board found</div>;
+
+  const visibleCount = (showInbox ? 1 : 0) + (showPlanner ? 1 : 0) + (showBoard ? 1 : 0);
+  const isMulti = visibleCount > 1;
+
+  return (
+    <>
+      <div className={`${styles.boardOuter} ${!isMulti ? styles.boardOuterSingle : ''}`}>
+        {/* Inbox Panel */}
+        {showInbox && (
+          <>
+            <div
+              className={`${isMulti ? styles.panel : styles.panelFull} ${closingInbox ? styles.panelClosing : ''}`}
+              style={
+                !isMulti
+                  ? { flex: 1, background: '#1d2125' }
+                  : showBoard
+                    ? { width: inboxWidth, flexShrink: 0, background: '#1d2125' }
+                    : { flex: 1, background: '#1d2125' }
+              }
+            >
+              <InboxPanel />
+            </div>
+            {(showPlanner || showBoard) && <Resizer onDrag={handleInboxDrag} />}
+          </>
+        )}
+
+        {/* Planner Panel */}
+        {showPlanner && (
+          <>
+            <div
+              className={`${isMulti ? styles.panel : styles.panelFull} ${closingPlanner ? styles.panelClosing : ''}`}
+              style={
+                !isMulti
+                  ? { flex: 1, background: '#1d2125' }
+                  : showBoard
+                    ? { width: plannerWidth, flexShrink: 0, background: '#1d2125' }
+                    : { flex: 1, background: '#1d2125' }
+              }
+            >
+              <PlannerPanel />
+            </div>
+            {showBoard && <Resizer onDrag={handlePlannerDrag} />}
+          </>
+        )}
+
+        {/* Board Panel */}
+        {showBoard && (
+          <div
+            className={`${isMulti ? styles.panel : ''} ${styles.boardWrapper} ${closingBoard ? styles.panelClosing : ''}`}
+            style={{
+              background: 'linear-gradient(150deg, #594175 0%, #8b5e8b 25%, #a86c8e 50%, #c98d8d 75%, #d4a3a3 100%)'
+            }}
+          >
+            <div className={styles.boardHeader}>
+              <div className={styles.boardHeaderLeft}>
+                <span className={styles.boardTitle}>{board.title || 'My Trello board'}</span>
+                <button
+                  ref={viewsBtnRef}
+                  className={styles.boardViewIcon}
+                  onClick={() => setShowViews(!showViews)}
+                >
+                  <Kanban size={14} />
+                  <ChevronDown size={14} />
+                </button>
+                {showViews && (
+                  <ViewsMenu onClose={() => setShowViews(false)} anchorRef={viewsBtnRef} />
+                )}
+              </div>
+              <div className={styles.boardHeaderRight}>
+                <div
+                  ref={memberBtnRef}
+                  className={styles.memberAvatarSmall}
+                  onClick={() => setShowMemberCard(!showMemberCard)}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <img src="https://ui-avatars.com/api/?name=AK&background=5243aa&color=fff&size=28&bold=true" alt="Member" />
+                </div>
+                {showMemberCard && (
+                  <MemberCard onClose={() => setShowMemberCard(false)} anchorRef={memberBtnRef} />
+                )}
+                <button className={styles.boardIconBtn}><Zap size={16} /></button>
+                <button
+                  ref={filterBtnRef}
+                  className={styles.boardIconBtn}
+                  onClick={() => setShowFilter(!showFilter)}
+                >
+                  <Filter size={16} />
+                </button>
+                {showFilter && (
+                  <FilterPanel 
+                    onClose={() => setShowFilter(false)} 
+                    anchorRef={filterBtnRef} 
+                    boardFilter={boardFilter}
+                    setBoardFilter={setBoardFilter}
+                  />
+                )}
+                <button className={styles.boardIconBtn}><Star size={16} /></button>
+                <button className={styles.boardIconBtn}><ArrowUpDown size={16} /></button>
+                <button className={styles.shareBtn}><Users size={14} /> Share</button>
+                <button className={styles.boardIconBtn}><MoreHorizontal size={16} /></button>
+              </div>
+            </div>
+
+            <DragDropContext onDragEnd={onDragEnd}>
+              <div className={styles.canvas}>
+                <Droppable droppableId="board" type="list" direction="horizontal">
+                  {(provided) => {
+                    const now = new Date();
+                    const filteredLists = lists.map(list => ({
+                      ...list,
+                      cards: list.cards ? list.cards.filter(c => {
+                        const f = boardFilter;
+                        // Keyword
+                        if (f.keyword && !c.title.toLowerCase().includes(f.keyword.toLowerCase())) return false;
+                        // Members
+                        if (f.noMembers && c.members && c.members.length > 0) return false;
+                        if (f.assignedToMe && (!c.members || c.members.length === 0)) return false;
+                        // Due dates
+                        if (f.noDates && c.dueDate) return false;
+                        if (f.overdue && (!c.dueDate || new Date(c.dueDate) >= now)) return false;
+                        if (f.dueDay) {
+                          const tomorrow = new Date(now.getTime() + 86400000);
+                          if (!c.dueDate || new Date(c.dueDate) < now || new Date(c.dueDate) > tomorrow) return false;
+                        }
+                        if (f.dueWeek) {
+                          const nextWeek = new Date(now.getTime() + 7 * 86400000);
+                          if (!c.dueDate || new Date(c.dueDate) < now || new Date(c.dueDate) > nextWeek) return false;
+                        }
+                        if (f.dueMonth) {
+                          const nextMonth = new Date(now.getTime() + 30 * 86400000);
+                          if (!c.dueDate || new Date(c.dueDate) < now || new Date(c.dueDate) > nextMonth) return false;
+                        }
+                        // Labels
+                        if (f.noLabels && c.labels && c.labels.length > 0) return false;
+                        if (f.labelColors.length > 0) {
+                          const cardLabelColors = (c.labels || []).map(l => l.label?.color);
+                          if (!f.labelColors.some(color => cardLabelColors.includes(color))) return false;
+                        }
+                        return true;
+                      }) : []
+                    }));
+                    return (
+                    <div className={styles.listsContainer} {...provided.droppableProps} ref={provided.innerRef}>
+                      {filteredLists.map((list, index) => (
+                        <List key={list.id} list={list} index={index} boardId={board.id} onListChange={fetchBoard} onDeleteList={handleDeleteList} />
+                      ))}
+                      {provided.placeholder}
+                      {addingList ? (
+                        <div className={styles.addListForm}>
+                          <input
+                            autoFocus
+                            className={styles.addListInput}
+                            placeholder="Enter list title..."
+                            value={newListTitle}
+                            onChange={e => setNewListTitle(e.target.value)}
+                            onKeyDown={e => {
+                              if (e.key === 'Enter') handleCreateList();
+                              if (e.key === 'Escape') setAddingList(false);
+                            }}
+                          />
+                          <div className={styles.addListActions}>
+                            <button className={styles.addListSubmit} onClick={handleCreateList}>Add list</button>
+                            <button className={styles.addListCancel} onClick={() => setAddingList(false)}><X size={20} /></button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button className={styles.addListBtn} onClick={() => setAddingList(true)}>
+                          <Plus size={16} /> Add another list
+                        </button>
+                      )}
+                    </div>
+                    );
+                  }}
+                </Droppable>
+              </div>
+            </DragDropContext>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom Tab Bar */}
+      <div className={styles.bottomBar}>
+        <button
+          className={`${styles.tabBtn} ${showInbox ? styles.active : ''}`}
+          onClick={toggleInbox}
+        >
+          <Inbox size={16} className={styles.tabIcon} />
+          Inbox
+        </button>
+        <button
+          className={`${styles.tabBtn} ${showPlanner ? styles.active : ''}`}
+          onClick={togglePlanner}
+        >
+          <CalendarDays size={16} className={styles.tabIcon} />
+          Planner
+        </button>
+        <button
+          className={`${styles.tabBtn} ${showBoard ? styles.active : ''}`}
+          onClick={toggleBoard}
+        >
+          <Kanban size={16} className={styles.tabIcon} />
+          Board
+        </button>
+        <button className={styles.tabBtn}>
+          <LayoutGrid size={16} className={styles.tabIcon} />
+          Switch boards
+        </button>
+      </div>
+    </>
+  );
+}
