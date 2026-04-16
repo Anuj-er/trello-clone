@@ -53,14 +53,20 @@ export default function CreateBoardPopover({ onClose, style = {} }) {
     setLoading(true);
 
     try {
+      const savedUser = typeof window !== 'undefined' ? localStorage.getItem('trello_user') : null;
+      const user = savedUser ? JSON.parse(savedUser) : null;
       const res = await fetch(`${API_URL}/api/boards`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title: title.trim(),
           bgColor: selectedBg,
+          userId: user?.id,
         }),
       });
+      if (!res.ok) {
+        throw new Error('Failed to create board');
+      }
       const data = await res.json();
       router.push(`/b/${data.id}`);
       onClose();

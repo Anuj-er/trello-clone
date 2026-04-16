@@ -63,10 +63,32 @@
   color: #b6c2cf;
   cursor: pointer;
   transition: background 0.1s;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .menuItem:hover {
   background: #a1bdd914;
   color: #b6c2cf;
+}
+.menuItem:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.menuItem:disabled:hover {
+  background: transparent;
+  color: #b6c2cf;
+}
+
+.destructiveItem {
+  color: #f87168;
+}
+
+.destructiveItem:hover {
+  background: rgba(248, 113, 104, 0.12);
+  color: #ffb4ad;
 }
 
 .menuDivider {

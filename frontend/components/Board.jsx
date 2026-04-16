@@ -2,13 +2,14 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from '../styles/Board.module.css';
-import { Plus, Star, Zap, Filter, ArrowUpDown, MoreHorizontal, Users, Inbox, CalendarDays, Kanban, LayoutGrid, ChevronDown, LayoutTemplate, X } from 'lucide-react';
+import { Plus, Star, Zap, Filter, ArrowUpDown, MoreHorizontal, Users, Inbox, CalendarDays, Kanban, LayoutGrid, ChevronDown, LayoutTemplate, X, Check, Archive } from 'lucide-react';
 import List from './List';
 import InboxPanel from './InboxPanel';
 import PlannerPanel from './PlannerPanel';
 import FilterPanel from './FilterPanel';
 import ViewsMenu from './ViewsMenu';
 import MemberCard from './MemberCard';
+import ArchivedCardsPanel from './ArchivedCardsPanel';
 import { DragDropContext, Droppable } from '@hello-pangea/dnd';
 import { API_URL } from '../lib/config';
 
@@ -66,6 +67,7 @@ export default function Board({ boardId }) {
   const router = useRouter();
   const [board, setBoard] = useState(null);
   const [lists, setLists] = useState([]);
+  const [currentUser, setCurrentUser] = useState(null);
   const [boardFilter, setBoardFilter] = useState({
     keyword: '',
     noMembers: false,
@@ -94,10 +96,12 @@ export default function Board({ boardId }) {
   const [showViews, setShowViews] = useState(false);
   const [showMemberCard, setShowMemberCard] = useState(false);
   const [showTheme, setShowTheme] = useState(false);
+  const [showArchivedCards, setShowArchivedCards] = useState(false);
   const filterBtnRef = useRef(null);
   const viewsBtnRef = useRef(null);
   const memberBtnRef = useRef(null);
   const themeBtnRef = useRef(null);
+  const archivedBtnRef = useRef(null);
 
   const handleUpdateTheme = async (bg) => {
     try {
@@ -138,6 +142,11 @@ export default function Board({ boardId }) {
   useEffect(() => {
     const user = localStorage.getItem('trello_user');
     if (!user) { router.replace('/login'); return; }
+    try {
+      setCurrentUser(JSON.parse(user));
+    } catch (err) {
+      console.error('Failed to parse current user', err);
+    }
     fetchBoard();
   }, []);
 
@@ -171,10 +180,15 @@ export default function Board({ boardId }) {
       newLists.forEach((list, index) => { list.position = (index + 1) * 1000; });
       setLists(newLists);
       try {
-        await fetch(`${API_URL}/api/lists/${moved.id}/position`, {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ position: newLists[destination.index].position })
-        });
+        await Promise.all(
+          newLists.map((list) =>
+            fetch(`${API_URL}/api/lists/${list.id}/position`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ position: list.position })
+            })
+          )
+        );
       } catch (err) { fetchBoard(); }
       return;
     }
@@ -194,10 +208,15 @@ export default function Board({ boardId }) {
         newLists[sourceListIndex] = { ...sourceList, cards: newCards };
         setLists(newLists);
         try {
-          await fetch(`${API_URL}/api/cards/${draggableId}`, {
-            method: 'PUT', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ listId: destination.droppableId, position: newCards[destination.index].position })
-          });
+          await Promise.all(
+            newCards.map((card) =>
+              fetch(`${API_URL}/api/cards/${card.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ listId: destination.droppableId, position: card.position })
+              })
+            )
+          );
         } catch (err) { fetchBoard(); }
       } else {
         const sourceCards = Array.from(sourceList.cards);
@@ -205,16 +224,22 @@ export default function Board({ boardId }) {
         const [movedCard] = sourceCards.splice(source.index, 1);
         movedCard.listId = destination.droppableId;
         destCards.splice(destination.index, 0, movedCard);
+        sourceCards.forEach((c, idx) => c.position = (idx + 1) * 1000);
         destCards.forEach((c, idx) => c.position = (idx + 1) * 1000);
         const newLists = [...lists];
         newLists[sourceListIndex] = { ...sourceList, cards: sourceCards };
         newLists[destListIndex] = { ...destList, cards: destCards };
         setLists(newLists);
         try {
-          await fetch(`${API_URL}/api/cards/${draggableId}`, {
-            method: 'PUT', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ listId: destination.droppableId, position: destCards[destination.index].position })
-          });
+          await Promise.all(
+            [...sourceCards, ...destCards].map((card) =>
+              fetch(`${API_URL}/api/cards/${card.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ listId: card.listId, position: card.position })
+              })
+            )
+          );
         } catch (err) { fetchBoard(); }
       }
     }
@@ -240,10 +265,42 @@ export default function Board({ boardId }) {
   };
 
   const handleDeleteList = async (listId) => {
+    const listToDelete = lists.find((list) => list.id === listId);
+    if (!confirm(`Delete "${listToDelete?.title || 'this list'}" and all of its cards?`)) {
+      return;
+    }
+
     try {
       await fetch(`${API_URL}/api/lists/${listId}`, {
         method: 'DELETE'
       });
+      fetchBoard();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleArchiveAllCards = async (listId) => {
+    const listToArchive = lists.find((list) => list.id === listId);
+    const activeCardCount = listToArchive?.cards?.length || 0;
+
+    if (!activeCardCount) {
+      return;
+    }
+
+    if (!confirm(`Archive all ${activeCardCount} cards in "${listToArchive?.title || 'this list'}"?`)) {
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/api/lists/${listId}/archive-cards`, {
+        method: 'POST'
+      });
+
+      if (!res.ok) {
+        throw new Error('Failed to archive cards in list');
+      }
+
       fetchBoard();
     } catch (err) {
       console.error(err);
@@ -298,6 +355,18 @@ export default function Board({ boardId }) {
 
   const visibleCount = (showInbox ? 1 : 0) + (showPlanner ? 1 : 0) + (showBoard ? 1 : 0);
   const isMulti = visibleCount > 1;
+  const isCardFilterActive = Boolean(
+    boardFilter.keyword.trim() ||
+    boardFilter.noMembers ||
+    boardFilter.assignedToMe ||
+    boardFilter.noDates ||
+    boardFilter.overdue ||
+    boardFilter.dueDay ||
+    boardFilter.dueWeek ||
+    boardFilter.dueMonth ||
+    boardFilter.noLabels ||
+    boardFilter.labelColors.length
+  );
 
   return (
     <>
@@ -377,6 +446,23 @@ export default function Board({ boardId }) {
                 )}
                 <button className={styles.boardIconBtn}><Zap size={16} /></button>
                 <button
+                  ref={archivedBtnRef}
+                  className={styles.boardActionBtn}
+                  onClick={() => setShowArchivedCards(!showArchivedCards)}
+                  title="Archived cards"
+                >
+                  <Archive size={15} />
+                  Archived
+                </button>
+                {showArchivedCards && (
+                  <ArchivedCardsPanel
+                    boardId={board.id}
+                    anchorRef={archivedBtnRef}
+                    onClose={() => setShowArchivedCards(false)}
+                    onCardsRestored={fetchBoard}
+                  />
+                )}
+                <button
                   ref={filterBtnRef}
                   className={styles.boardIconBtn}
                   onClick={() => setShowFilter(!showFilter)}
@@ -446,11 +532,23 @@ export default function Board({ boardId }) {
                       ...list,
                       cards: list.cards ? list.cards.filter(c => {
                         const f = boardFilter;
+                        const keyword = f.keyword.trim().toLowerCase();
+                        const cardMemberIds = (c.members || []).map(member => member.userId);
+                        const cardMemberNames = (c.members || []).map(member => member.user?.name?.toLowerCase() || '');
+                        const cardLabelTitles = (c.labels || []).map(label => label.label?.title?.toLowerCase() || '');
                         // Keyword
-                        if (f.keyword && !c.title.toLowerCase().includes(f.keyword.toLowerCase())) return false;
+                        if (
+                          keyword &&
+                          ![
+                            c.title,
+                            c.description || '',
+                            ...cardMemberNames,
+                            ...cardLabelTitles
+                          ].some(value => value.toLowerCase().includes(keyword))
+                        ) return false;
                         // Members
-                        if (f.noMembers && c.members && c.members.length > 0) return false;
-                        if (f.assignedToMe && (!c.members || c.members.length === 0)) return false;
+                        if (f.noMembers && cardMemberIds.length > 0) return false;
+                        if (f.assignedToMe && (!currentUser?.id || !cardMemberIds.includes(currentUser.id))) return false;
                         // Due dates
                         if (f.noDates && c.dueDate) return false;
                         if (f.overdue && (!c.dueDate || new Date(c.dueDate) >= now)) return false;
@@ -478,7 +576,16 @@ export default function Board({ boardId }) {
                     return (
                     <div className={styles.listsContainer} {...provided.droppableProps} ref={provided.innerRef}>
                       {filteredLists.map((list, index) => (
-                        <List key={list.id} list={list} index={index} boardId={board.id} onListChange={fetchBoard} onDeleteList={handleDeleteList} />
+                        <List
+                          key={list.id}
+                          list={list}
+                          index={index}
+                          boardId={board.id}
+                          onListChange={fetchBoard}
+                          onDeleteList={handleDeleteList}
+                          onArchiveAllCards={handleArchiveAllCards}
+                          disableCardDrag={isCardFilterActive}
+                        />
                       ))}
                       {provided.placeholder}
                       {addingList ? (

@@ -157,6 +157,24 @@
   background: rgba(255, 255, 255, 0.15);
 }
 
+.boardActionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 3px;
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.boardActionBtn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
 .shareBtn {
   display: flex;
   align-items: center;

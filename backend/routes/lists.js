@@ -50,6 +50,42 @@ router.put('/:id/position', async (req, res) => {
   }
 });
 
+// Archive all active cards in a list
+router.post('/:id/archive-cards', async (req, res) => {
+  try {
+    const result = await prisma.card.updateMany({
+      where: {
+        listId: req.params.id,
+        isArchived: false
+      },
+      data: {
+        isArchived: true
+      }
+    });
+    res.json({ success: true, archivedCount: result.count });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Unarchive all archived cards in a list
+router.post('/:id/unarchive-cards', async (req, res) => {
+  try {
+    const result = await prisma.card.updateMany({
+      where: {
+        listId: req.params.id,
+        isArchived: true
+      },
+      data: {
+        isArchived: false
+      }
+    });
+    res.json({ success: true, unarchivedCount: result.count });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Delete list
 router.delete('/:id', async (req, res) => {
   try {

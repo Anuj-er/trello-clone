@@ -86,12 +86,54 @@
   flex-shrink: 0;
 }
 
+.headerDoneBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #8c9bab;
+  margin-top: 1px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.1s, background-color 0.1s;
+}
+
+.headerDoneBtn:hover {
+  color: #b6c2cf;
+  background: rgba(166, 197, 226, 0.08);
+}
+
+.headerDoneBtn:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.headerDoneBtnChecked {
+  color: #4bce97;
+}
+
+.headerDoneBtnChecked:hover {
+  color: #6ee7b7;
+  background: rgba(75, 206, 151, 0.12);
+}
+
 .modalTitle {
   font-size: 20px;
   font-weight: 600;
   color: #b6c2cf;
   margin-bottom: 4px;
   cursor: pointer;
+}
+
+.modalTitleCompleted {
+  color: #9fb3ad;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
 }
 
 .titleInput {
@@ -198,6 +240,10 @@
   background: rgba(166, 197, 226, 0.16);
   color: #579dff;
 }
+.floatingNavItem:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
 
 .section {
   margin-bottom: 28px;
@@ -273,6 +319,11 @@
 }
 .saveBtn:hover {
   background: #85b8ff;
+}
+.saveBtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  background: #579dff;
 }
 
 .cancelBtn {
@@ -371,6 +422,17 @@
   background: rgba(166, 197, 226, 0.16);
 }
 
+.popoverColorRow {
+  height: 32px;
+  border-radius: 3px;
+  flex: 1;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  color: #1d2125;
+  font-weight: 600;
+}
+
 .dateInput {
   background: #22272b;
   border: 1px solid #579dff;
@@ -419,31 +481,95 @@
 }
 
 .checkItemCheckbox {
-  width: 16px;
-  height: 16px;
-  border-radius: 3px;
-  border: 2px solid #596773;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: none;
   background: transparent;
   cursor: pointer;
   flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: 1px;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.1s;
+  color: #8c9bab;
+  padding: 0;
+}
+.checkItemCheckbox:hover {
+  color: #b6c2cf;
+  background: rgba(166, 197, 226, 0.08);
 }
 .checkItemCheckbox.checked {
-  background: #4bce97;
-  border-color: #4bce97;
+  color: #4bce97;
+}
+.checkItemCheckbox.checked:hover {
+  background: rgba(75, 206, 151, 0.12);
 }
 
 .checkItemText {
   flex: 1;
+  line-height: 1.45;
+}
+
+.inlineEditInput {
+  flex: 1;
+  min-width: 0;
+  background: #22272b;
+  border: 1px solid #579dff;
+  color: #b6c2cf;
+  border-radius: 3px;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+.inlineEditInput:focus {
+  outline: none;
+}
+
+.sectionTitleText {
+  flex: 1;
+}
+
+.inlineActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.inlineIconBtn,
+.inlineTextBtn {
+  background: transparent;
+  border: none;
+  color: #8c9bab;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.inlineIconBtn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.inlineTextBtn {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.inlineIconBtn:hover,
+.inlineTextBtn:hover {
+  background: rgba(166, 197, 226, 0.16);
+  color: #b6c2cf;
 }
 
 .completed {
   text-decoration: line-through;
+  text-decoration-thickness: 2px;
   color: #8c9bab;
+  opacity: 0.82;
 }
 
 .addItemForm {
@@ -493,6 +619,18 @@
   background: rgba(166, 197, 226, 0.16);
 }
 
+.commentsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.commentComposer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .commentInput {
   background: #22272b;
   border: 1px solid rgba(166, 197, 226, 0.16);
@@ -501,10 +639,24 @@
   padding: 10px 12px;
   font-size: 14px;
   width: 100%;
+  resize: vertical;
+  min-height: 84px;
 }
 .commentInput:focus {
   outline: none;
   border-color: #579dff;
+}
+
+.commentActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.commentsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .activityItem {
@@ -512,6 +664,48 @@
   gap: 10px;
   align-items: flex-start;
   padding: 8px 0;
+}
+
+.activityContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.activityHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+
+.activityTime {
+  color: #8c9bab;
+  font-size: 12px;
+}
+
+.commentBody {
+  background: #22272b;
+  border: 1px solid rgba(166, 197, 226, 0.12);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.commentEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.emptyState {
+  color: #8c9bab;
+  font-size: 13px;
+  padding: 12px 0;
 }
 
 .activityAvatar {
@@ -525,6 +719,14 @@
   justify-content: center;
   font-size: 12px;
   font-weight: 700;
+  flex-shrink: 0;
+}
+
+.commentAvatarImage {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
   flex-shrink: 0;
 }
 

@@ -2,6 +2,20 @@ const express = require('express');
 const router = express.Router();
 const prisma = require('../lib/prisma');
 
+// Update checklist title
+router.put('/:id', async (req, res) => {
+  try {
+    const { title } = req.body;
+    const checklist = await prisma.checklist.update({
+      where: { id: req.params.id },
+      data: { title }
+    });
+    res.json(checklist);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Delete checklist
 router.delete('/:id', async (req, res) => {
   try {

@@ -6,7 +6,7 @@ const prisma = require('../lib/prisma');
 router.get('/', async (req, res) => {
   try {
     const { q, labels, members, dueDate } = req.query;
-    const where = {};
+    const where = { isArchived: false };
 
     // Keyword search on title and description
     if (q) {

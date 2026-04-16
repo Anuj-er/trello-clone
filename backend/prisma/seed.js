@@ -3,6 +3,7 @@ const prisma = new PrismaClient();
 
 async function main() {
   console.log('Clearing database...');
+  await prisma.comment.deleteMany();
   await prisma.checklistItem.deleteMany();
   await prisma.checklist.deleteMany();
   await prisma.cardLabel.deleteMany();
@@ -225,8 +226,23 @@ async function main() {
     },
   });
 
+  await prisma.comment.createMany({
+    data: [
+      {
+        content: 'Started shaping the UI to match Trello more closely.',
+        cardId: card4.id,
+        userId: user1.id,
+      },
+      {
+        content: 'Checklist and comments CRUD are next on the list.',
+        cardId: card7.id,
+        userId: user2.id,
+      },
+    ],
+  });
+
   console.log('Seeding completed successfully!');
-  console.log(`Created: 2 users, 1 board, 4 lists, 10 cards, 6 labels, 3 checklists`);
+  console.log(`Created: 2 users, 1 board, 4 lists, 10 cards, 6 labels, 3 checklists, 2 comments`);
 }
 
 main()

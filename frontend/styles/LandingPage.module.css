@@ -66,6 +66,26 @@
   gap: 12px;
 }
 
+.boardsBtn {
+  background: #e9f2ff;
+  color: #0052cc;
+  border: 1px solid #b3d4ff;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.boardsBtn:hover {
+  background: #d6e8ff;
+  border-color: #85b8ff;
+}
+.boardsBtn:disabled {
+  cursor: wait;
+  opacity: 0.8;
+}
+
 .loginBtn {
   background: transparent;
   border: none;

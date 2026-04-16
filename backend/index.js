@@ -17,9 +17,19 @@ app.use('/api/labels', require('./routes/labels'));
 app.use('/api/checklists', require('./routes/checklists'));
 app.use('/api/checklist-items', require('./routes/checklistItems'));
 app.use('/api/search', require('./routes/search'));
+app.use('/api/comments', require('./routes/comments'));
 
-// Start server
-const PORT = process.env.PORT || 3001;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+function startServer(port = process.env.PORT || 3001) {
+  const server = app.listen(port, () => {
+    const address = server.address();
+    const actualPort = typeof address === 'object' && address ? address.port : port;
+    console.log(`Server running on port ${actualPort}`);
+  });
+  return server;
+}
+
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = { app, startServer };

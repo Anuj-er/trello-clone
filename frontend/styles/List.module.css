@@ -124,6 +124,11 @@
   background: rgba(166, 197, 226, 0.16);
 }
 
+.deleteListBtn:hover {
+  background: rgba(248, 113, 104, 0.14);
+  color: #ffb4ad;
+}
+
 /* Cards Container */
 .cardsContainer {
   padding: 0 8px;

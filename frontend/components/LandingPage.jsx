@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from '../styles/LandingPage.module.css';
 import { Play, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { API_URL } from '../lib/config';
 
 const HERO_VIDEO = "/landing/hero-video.mp4";
 const EMAIL_TODOS_IMG = "/landing/email-todos.webp";
@@ -94,6 +95,7 @@ export default function LandingPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState(1);
   const [testimonialIdx, setTestimonialIdx] = useState(0);
+  const [openingBoards, setOpeningBoards] = useState(false);
   const videoRef = useRef(null);
 
   // Slow down the hero video
@@ -104,6 +106,36 @@ export default function LandingPage() {
   }, []);
 
   const currentTestimonial = TESTIMONIALS[testimonialIdx];
+
+  const handleOpenBoards = async () => {
+    if (openingBoards) return;
+
+    setOpeningBoards(true);
+
+    try {
+      const savedUser = localStorage.getItem('trello_user');
+      if (savedUser) {
+        router.push('/boards');
+        return;
+      }
+
+      const res = await fetch(`${API_URL}/api/users`);
+      const users = await res.json();
+
+      if (res.ok && users?.length > 0) {
+        localStorage.setItem('trello_user', JSON.stringify(users[0]));
+        router.push('/boards');
+        return;
+      }
+
+      router.push('/login');
+    } catch (err) {
+      console.error('Failed to open boards directly', err);
+      router.push('/login');
+    } finally {
+      setOpeningBoards(false);
+    }
+  };
 
   return (
     <div className={styles.page}>
@@ -122,6 +154,9 @@ export default function LandingPage() {
           </div>
         </div>
         <div className={styles.navRight}>
+          <button className={styles.boardsBtn} onClick={handleOpenBoards} disabled={openingBoards}>
+            {openingBoards ? 'Opening...' : 'Go to boards'}
+          </button>
           <button className={styles.loginBtn} onClick={() => router.push('/login')}>Log in</button>
           <button className={styles.ctaBtn} onClick={() => router.push('/login')}>Get Trello for free</button>
         </div>

@@ -1,0 +1,171 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+}
+
+.panel {
+  width: 420px;
+  max-width: calc(100vw - 24px);
+  max-height: min(70vh, 640px);
+  background: #282e33;
+  border-radius: 12px;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(166, 197, 226, 0.16);
+  z-index: 1000;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(166, 197, 226, 0.12);
+}
+
+.headerTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #b6c2cf;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.closeBtn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: #8c9bab;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.closeBtn:hover {
+  background: rgba(166, 197, 226, 0.16);
+  color: #b6c2cf;
+}
+
+.groups {
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.group {
+  background: #1d2125;
+  border-radius: 10px;
+  border: 1px solid rgba(166, 197, 226, 0.08);
+  padding: 12px;
+}
+
+.groupHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.groupTitle {
+  color: #b6c2cf;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.groupMeta {
+  color: #8c9bab;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.cardList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cardItem {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #22272b;
+}
+
+.cardInfo {
+  min-width: 0;
+  flex: 1;
+}
+
+.cardTitle {
+  color: #b6c2cf;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.cardDesc {
+  color: #8c9bab;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #8c9bab;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.restoreBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: rgba(87, 157, 255, 0.16);
+  color: #85b8ff;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.restoreBtn:hover {
+  background: rgba(87, 157, 255, 0.24);
+}
+
+.restoreBtn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.emptyState {
+  color: #8c9bab;
+  font-size: 13px;
+  padding: 22px 16px;
+}
+
+.error {
+  color: #ffb4ad;
+  background: rgba(248, 113, 104, 0.12);
+  font-size: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(248, 113, 104, 0.16);
+}

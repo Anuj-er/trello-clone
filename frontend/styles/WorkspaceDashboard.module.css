@@ -304,10 +304,44 @@
   transition: opacity 0.15s;
   display: flex;
   flex-direction: column;
+  border: none;
 }
 
 .boardCard:hover {
   opacity: 0.85;
+}
+
+.boardCard:focus-visible {
+  outline: 2px solid #85b8ff;
+  outline-offset: 2px;
+}
+
+.deleteBoardBtn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(29, 33, 37, 0.82);
+  color: #8c9bab;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  z-index: 2;
+  transition: background 0.15s, color 0.15s;
+}
+
+.boardCard:hover .deleteBoardBtn,
+.boardCard:focus-visible .deleteBoardBtn {
+  display: flex;
+}
+
+.deleteBoardBtn:hover {
+  background: #f87168;
+  color: #1d2125;
 }
 
 .boardCardTitle {

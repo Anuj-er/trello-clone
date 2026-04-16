@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useRef } from 'react';
-import { MoreHorizontal, Plus, Maximize2, ChevronsLeftRight, X } from 'lucide-react';
+import { MoreHorizontal, Plus, Maximize2, ChevronsLeftRight, X, Trash2 } from 'lucide-react';
 import styles from '../styles/List.module.css';
 import Card from './Card';
 import ListMenu from './ListMenu';
@@ -15,7 +15,7 @@ const LIST_COLORS = {
   3: '#8c9bab', // Gray - Later
 };
 
-export default function List({ list, index, boardId, onListChange, onDeleteList }) {
+export default function List({ list, index, boardId, onListChange, onDeleteList, onArchiveAllCards, disableCardDrag = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const menuBtnRef = useRef(null);
@@ -62,6 +62,12 @@ export default function List({ list, index, boardId, onListChange, onDeleteList 
     } catch (err) {
       console.error(err);
     }
+  };
+
+  const handleDeleteClick = (event) => {
+    event.stopPropagation();
+    event.preventDefault();
+    onDeleteList(list.id);
   };
 
   // Collapsed view
@@ -145,6 +151,16 @@ export default function List({ list, index, boardId, onListChange, onDeleteList 
                 >
                   <ChevronsLeftRight size={14} />
                 </button>
+                <button
+                  type="button"
+                  className={`${styles.listActionBtn} ${styles.deleteListBtn}`}
+                  onMouseDown={(event) => event.stopPropagation()}
+                  onClick={handleDeleteClick}
+                  data-tooltip="Delete list"
+                  aria-label={`Delete list ${list.title}`}
+                >
+                  <Trash2 size={14} />
+                </button>
                 {/* List menu button */}
                 <button
                   ref={menuBtnRef}
@@ -160,6 +176,8 @@ export default function List({ list, index, boardId, onListChange, onDeleteList 
                     currentColor={null}
                     anchorRef={menuBtnRef}
                     onDelete={() => onDeleteList(list.id)}
+                    onArchiveAllCards={() => onArchiveAllCards(list.id)}
+                    hasCards={(list.cards?.length || 0) > 0}
                   />
                 )}
               </div>
@@ -180,6 +198,7 @@ export default function List({ list, index, boardId, onListChange, onDeleteList 
                     index={idx}
                     listTitle={list.title}
                     onCardChange={onListChange}
+                    disableDragging={disableCardDrag}
                   />
                 ))}
                 {provided.placeholder}

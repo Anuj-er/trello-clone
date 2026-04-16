@@ -2,8 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import styles from '../styles/WorkspaceDashboard.module.css';
 import Sidebar from './Sidebar';
-import { LayoutTemplate, Clock, X, ExternalLink, Kanban, Users, Settings, Lock, Pencil, User } from 'lucide-react';
-import Link from 'next/link';
+import { LayoutTemplate, Clock, X, ExternalLink, Kanban, Users, Settings, Lock, Pencil, User, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { API_URL } from '../lib/config';
 import CreateBoardPopover from './CreateBoardPopover';
@@ -16,6 +15,16 @@ export default function WorkspaceDashboard() {
   
   const [showCreateBoard, setShowCreateBoard] = useState(false);
 
+  const fetchBoards = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/boards`);
+      const data = await res.json();
+      setBoards(data);
+    } catch (err) {
+      console.error('Failed to fetch boards', err);
+    }
+  };
+
   useEffect(() => {
     // Session check
     const user = localStorage.getItem('trello_user');
@@ -26,11 +35,29 @@ export default function WorkspaceDashboard() {
   }, [router]);
 
   useEffect(() => {
-    fetch(`${API_URL}/api/boards`)
-      .then(res => res.json())
-      .then(data => setBoards(data))
-      .catch(err => console.error('Failed to fetch boards', err));
+    fetchBoards();
   }, []);
+
+  const handleDeleteBoard = async (event, board) => {
+    event.stopPropagation();
+    event.preventDefault();
+
+    if (!confirm(`Delete "${board.title}" and all its lists and cards?`)) return;
+
+    try {
+      const res = await fetch(`${API_URL}/api/boards/${board.id}`, {
+        method: 'DELETE'
+      });
+
+      if (!res.ok) {
+        throw new Error('Failed to delete board');
+      }
+
+      setBoards((prev) => prev.filter((item) => item.id !== board.id));
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
 
 
@@ -66,14 +93,33 @@ export default function WorkspaceDashboard() {
             </div>
             <div className={styles.boardCards}>
               {boards.map((board, idx) => (
-                <Link href={`/b/${board.id}`} key={board.id}>
-                  <div
-                    className={styles.boardCard}
-                    style={{ background: board.bgColor ? (board.bgColor.includes('gradient') ? board.bgColor : `linear-gradient(135deg, ${board.bgColor} 0%, ${board.bgColor}cc 100%)`) : '#0079bf' }}
+                <div
+                  key={board.id}
+                  className={styles.boardCard}
+                  style={{ background: board.bgColor ? (board.bgColor.includes('gradient') ? board.bgColor : `linear-gradient(135deg, ${board.bgColor} 0%, ${board.bgColor}cc 100%)`) : '#0079bf' }}
+                  onClick={() => router.push(`/b/${board.id}`)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      router.push(`/b/${board.id}`);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open board ${board.title}`}
+                >
+                  <button
+                    type="button"
+                    className={styles.deleteBoardBtn}
+                    onMouseDown={(event) => event.stopPropagation()}
+                    onClick={(event) => handleDeleteBoard(event, board)}
+                    aria-label={`Delete board ${board.title}`}
+                    title="Delete board"
                   >
-                    <div className={styles.boardCardTitle}>{board.title}</div>
-                  </div>
-                </Link>
+                    <Trash2 size={14} />
+                  </button>
+                  <div className={styles.boardCardTitle}>{board.title}</div>
+                </div>
               ))}
               <div style={{ position: 'relative' }}>
                 <div className={styles.createBoardCard} onClick={() => setShowCreateBoard(!showCreateBoard)}>

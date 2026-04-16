@@ -5,7 +5,8 @@ const prisma = require('../lib/prisma');
 const cardIncludes = {
   labels: { include: { label: true } },
   members: { include: { user: true } },
-  checklists: { include: { items: true } }
+  checklists: { include: { items: true } },
+  comments: { include: { user: true }, orderBy: { createdAt: 'desc' } }
 };
 
 // Get single card with all details
@@ -29,14 +30,21 @@ router.get('/:id', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const { title, listId } = req.body;
+    if (!title?.trim()) {
+      return res.status(400).json({ error: 'Card title is required' });
+    }
+    if (!listId) {
+      return res.status(400).json({ error: 'listId is required' });
+    }
+
     const lastCard = await prisma.card.findFirst({
-      where: { listId },
+      where: { listId, isArchived: false },
       orderBy: { position: 'desc' }
     });
     const position = lastCard ? lastCard.position + 1000 : 1000;
 
     const card = await prisma.card.create({
-      data: { title, listId, position },
+      data: { title: title.trim(), listId, position },
       include: cardIncludes
     });
     res.status(201).json(card);
@@ -48,17 +56,52 @@ router.post('/', async (req, res) => {
 // Update card (title, description, dueDate, listId, position)
 router.put('/:id', async (req, res) => {
   try {
-    const { title, description, dueDate, listId, position } = req.body;
+    const { title, description, dueDate, listId, position, isArchived, isCompleted } = req.body;
     const data = {};
-    if (title !== undefined) data.title = title;
+    if (title !== undefined) {
+      if (!title.trim()) {
+        return res.status(400).json({ error: 'Card title cannot be empty' });
+      }
+      data.title = title.trim();
+    }
     if (description !== undefined) data.description = description;
     if (dueDate !== undefined) data.dueDate = dueDate ? new Date(dueDate) : null;
     if (listId !== undefined) data.listId = listId;
     if (position !== undefined) data.position = position;
+    if (isArchived !== undefined) data.isArchived = Boolean(isArchived);
+    if (isCompleted !== undefined) data.isCompleted = Boolean(isCompleted);
 
     const card = await prisma.card.update({
       where: { id: req.params.id },
       data,
+      include: cardIncludes
+    });
+    res.json(card);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Archive card
+router.post('/:id/archive', async (req, res) => {
+  try {
+    const card = await prisma.card.update({
+      where: { id: req.params.id },
+      data: { isArchived: true },
+      include: cardIncludes
+    });
+    res.json(card);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Unarchive card
+router.post('/:id/unarchive', async (req, res) => {
+  try {
+    const card = await prisma.card.update({
+      where: { id: req.params.id },
+      data: { isArchived: false },
       include: cardIncludes
     });
     res.json(card);

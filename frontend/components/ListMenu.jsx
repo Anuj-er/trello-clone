@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, ChevronUp, ChevronDown, Check } from 'lucide-react';
+import { X, ChevronUp, ChevronDown, Check, Trash2 } from 'lucide-react';
 import styles from '../styles/ListMenu.module.css';
 
 const LIST_COLORS = [
@@ -17,7 +17,7 @@ const LIST_COLORS = [
   { id: 'gray', color: '#8c9bab' },
 ];
 
-export default function ListMenu({ onClose, currentColor, anchorRef, onDelete }) {
+export default function ListMenu({ onClose, currentColor, anchorRef, onDelete, onArchiveAllCards, hasCards = true }) {
   const [showColors, setShowColors] = useState(true);
   const [showAutomation, setShowAutomation] = useState(true);
   const [selectedColor, setSelectedColor] = useState(currentColor || null);
@@ -37,6 +37,20 @@ export default function ListMenu({ onClose, currentColor, anchorRef, onDelete })
       });
     }
   }, [anchorRef]);
+
+  const handleDelete = () => {
+    if (onDelete) {
+      onDelete();
+    }
+    onClose();
+  };
+
+  const handleArchiveAllCards = () => {
+    if (onArchiveAllCards) {
+      onArchiveAllCards();
+    }
+    onClose();
+  };
 
   const menu = (
     <>
@@ -127,8 +141,13 @@ export default function ListMenu({ onClose, currentColor, anchorRef, onDelete })
 
         <div className={styles.menuDivider} />
 
-        <button className={styles.menuItem} onClick={() => { if (onDelete) onDelete(); }}>Archive this list</button>
-        <button className={styles.menuItem}>Archive all cards in this list</button>
+        <button className={`${styles.menuItem} ${styles.destructiveItem}`} onClick={handleDelete}>
+          <Trash2 size={14} />
+          Delete this list
+        </button>
+        <button className={styles.menuItem} onClick={handleArchiveAllCards} disabled={!hasCards}>
+          Archive all cards in this list
+        </button>
       </div>
     </>
   );
