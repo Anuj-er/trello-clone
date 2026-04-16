@@ -225,13 +225,6 @@ export default function CardModal({ card, listTitle, onClose, onCardChange }) {
 
         {/* Horizontal Action Buttons */}
         <div className={styles.horizontalActions}>
-          <div style={{ position: 'relative' }}>
-            <button className={styles.actionPillBtn} onClick={() => {
-              setShowLabels(false); setShowMembers(false); setShowDates(false); setShowChecklistPop(false);
-            }}>
-              <Plus size={14} /> Add
-            </button>
-          </div>
 
           <div style={{ position: 'relative' }}>
             <button className={styles.actionPillBtn} onClick={() => {

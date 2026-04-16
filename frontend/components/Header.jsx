@@ -5,12 +5,14 @@ import styles from '../styles/Header.module.css';
 import { LayoutGrid, Search, Bell, HelpCircle, Sparkles } from 'lucide-react';
 import ProfileMenu from './ProfileMenu';
 import AppSwitcher from './AppSwitcher';
+import CreateBoardPopover from './CreateBoardPopover';
 import { API_URL } from '../lib/config';
 
 export default function Header() {
   const router = useRouter();
   const [showProfile, setShowProfile] = useState(false);
   const [showAppSwitcher, setShowAppSwitcher] = useState(false);
+  const [showCreateBoard, setShowCreateBoard] = useState(false);
   const avatarRef = useRef(null);
   const [user, setUser] = useState(null);
 
@@ -87,7 +89,12 @@ export default function Header() {
             </div>
           )}
         </div>
-        <button className={styles.createBtn}>Create</button>
+        <div style={{ position: 'relative' }}>
+          <button className={styles.createBtn} onClick={() => setShowCreateBoard(!showCreateBoard)}>Create</button>
+          {showCreateBoard && (
+            <CreateBoardPopover onClose={() => setShowCreateBoard(false)} style={{ top: '100%', left: 0, marginTop: 4 }} />
+          )}
+        </div>
       </div>
 
       <div className={styles.rightSection}>

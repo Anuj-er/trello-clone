@@ -6,6 +6,7 @@ import { LayoutTemplate, Clock, X, ExternalLink, Kanban, Users, Settings, Lock, 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { API_URL } from '../lib/config';
+import CreateBoardPopover from './CreateBoardPopover';
 
 export default function WorkspaceDashboard() {
   const router = useRouter();
@@ -14,7 +15,6 @@ export default function WorkspaceDashboard() {
   const [showJira, setShowJira] = useState(true);
   
   const [showCreateBoard, setShowCreateBoard] = useState(false);
-  const [newBoardTitle, setNewBoardTitle] = useState('');
 
   useEffect(() => {
     // Session check
@@ -32,30 +32,7 @@ export default function WorkspaceDashboard() {
       .catch(err => console.error('Failed to fetch boards', err));
   }, []);
 
-  const handleCreateBoard = async () => {
-    if (!newBoardTitle.trim()) return;
-    try {
-      const res = await fetch(`${API_URL}/api/boards`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          title: newBoardTitle, 
-          bgColor: BOARD_GRADIENTS[boards.length % BOARD_GRADIENTS.length].replace(/linear-gradient.*?, | 0%.*/g, '') || '#0079bf'
-        })
-      });
-      const data = await res.json();
-      router.push(`/b/${data.id}`);
-    } catch (err) {
-      console.error(err);
-    }
-  };
 
-  const BOARD_GRADIENTS = [
-    'linear-gradient(135deg, #594175 0%, #8b5e8b 50%, #c98d8d 100%)',
-    'linear-gradient(135deg, #0079bf 0%, #00c2e0 100%)',
-    'linear-gradient(135deg, #d29034 0%, #e8a230 100%)',
-    'linear-gradient(135deg, #519839 0%, #61bd4f 100%)',
-  ];
 
   return (
     <div className={styles.dashboard}>
@@ -75,6 +52,39 @@ export default function WorkspaceDashboard() {
                 <span className={styles.premiumBadge}>Premium</span>
                 <Lock size={12} />
                 <span className={styles.metaText}>Private</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Your Boards */}
+          <div className={styles.workspacesSection}>
+            <div className={styles.workspaceRow}>
+              <div className={styles.workspaceInfo}>
+                <User size={18} className={styles.sectionIcon} />
+                <h3 className={styles.sectionTitle}>Your boards</h3>
+              </div>
+            </div>
+            <div className={styles.boardCards}>
+              {boards.map((board, idx) => (
+                <Link href={`/b/${board.id}`} key={board.id}>
+                  <div
+                    className={styles.boardCard}
+                    style={{ background: board.bgColor ? (board.bgColor.includes('gradient') ? board.bgColor : `linear-gradient(135deg, ${board.bgColor} 0%, ${board.bgColor}cc 100%)`) : '#0079bf' }}
+                  >
+                    <div className={styles.boardCardTitle}>{board.title}</div>
+                  </div>
+                </Link>
+              ))}
+              <div style={{ position: 'relative' }}>
+                <div className={styles.createBoardCard} onClick={() => setShowCreateBoard(!showCreateBoard)}>
+                  Create new board
+                </div>
+                {showCreateBoard && (
+                  <CreateBoardPopover 
+                    onClose={() => setShowCreateBoard(false)} 
+                    style={{ position: 'absolute', top: 0, left: '100%', marginLeft: 16, zIndex: 100 }} 
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -151,55 +161,6 @@ export default function WorkspaceDashboard() {
               </div>
             </div>
           )}
-
-          {/* Your Boards */}
-          <div className={styles.workspacesSection}>
-            <div className={styles.workspaceRow}>
-              <div className={styles.workspaceInfo}>
-                <User size={18} className={styles.sectionIcon} />
-                <h3 className={styles.sectionTitle}>Your boards</h3>
-              </div>
-            </div>
-            <div className={styles.boardCards}>
-              {boards.map((board, idx) => (
-                <Link href={`/b/${board.id}`} key={board.id}>
-                  <div
-                    className={styles.boardCard}
-                    style={{ background: board.bgColor ? `linear-gradient(135deg, ${board.bgColor} 0%, ${board.bgColor}cc 100%)` : BOARD_GRADIENTS[idx % BOARD_GRADIENTS.length] }}
-                  >
-                    <div className={styles.boardCardTitle}>{board.title}</div>
-                  </div>
-                </Link>
-              ))}
-              <div style={{ position: 'relative' }}>
-                <div className={styles.createBoardCard} onClick={() => setShowCreateBoard(true)}>
-                  Create new board
-                </div>
-                {showCreateBoard && (
-                  <div className={styles.createBoardPopover}>
-                    <div className={styles.createBoardHeader}>
-                      <span>Create board</span>
-                      <X size={16} className={styles.createBoardClose} onClick={() => setShowCreateBoard(false)} />
-                    </div>
-                    <input
-                      autoFocus
-                      className={styles.createBoardInput}
-                      placeholder="Board title"
-                      value={newBoardTitle}
-                      onChange={e => setNewBoardTitle(e.target.value)}
-                    />
-                    <button 
-                      className={styles.createBoardSubmit} 
-                      disabled={!newBoardTitle.trim()}
-                      onClick={handleCreateBoard}
-                    >
-                      Create
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
 
         </div>
       </div>

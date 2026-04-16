@@ -197,3 +197,16 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* ── Mobile Responsiveness ── */
+@media (max-width: 768px) {
+  .logoText {
+    display: none;
+  }
+  .searchItem {
+    width: 200px;
+  }
+  .iconBtn:not(:last-child) {
+    display: none; /* Hide extraneous icons on mobile to save space */
+  }
+}

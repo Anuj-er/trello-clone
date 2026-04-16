@@ -776,3 +776,63 @@
   border-color: rgba(255,255,255,0.3);
   color: white;
 }
+
+/* ── Mobile Responsiveness ── */
+@media (max-width: 768px) {
+  .nav {
+    padding: 12px;
+  }
+  .hero {
+    flex-direction: column;
+    padding: 40px 20px;
+    text-align: center;
+  }
+  .heroText {
+    max-width: 100%;
+  }
+  .heroForm {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  .heroInput {
+    width: 100%;
+  }
+  .heroSignup {
+    width: 100%;
+  }
+  .featuresRow {
+    flex-direction: column;
+  }
+  .featuresTabs {
+    width: 100%;
+    margin-bottom: 24px;
+  }
+  .msgCard {
+    flex-direction: column;
+    padding: 24px;
+  }
+  .msgCardReverse {
+    flex-direction: column;
+  }
+  .msgCardImg {
+    width: 100%;
+  }
+  .smarterCards {
+    flex-direction: column;
+  }
+  .testimonialCard {
+    flex-direction: column;
+  }
+  .testimonialStat {
+    width: 100%;
+  }
+  .footerCols {
+    flex-direction: column;
+    gap: 32px;
+  }
+  .footerBottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

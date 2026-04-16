@@ -95,3 +95,10 @@
 .chevronOpen {
   transform: rotate(180deg);
 }
+
+/* ── Mobile Responsiveness ── */
+@media (max-width: 768px) {
+  .sidebar {
+    display: none;
+  }
+}

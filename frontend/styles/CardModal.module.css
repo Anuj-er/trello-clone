@@ -533,3 +533,26 @@
   height: 28px;
   border-radius: 50%;
 }
+
+/* ── Mobile Responsiveness ── */
+@media (max-width: 768px) {
+  .modalContent {
+    width: 95%;
+    min-height: 80vh;
+    padding: 16px;
+    margin-top: 12px;
+  }
+  .modalBodyWrapper {
+    flex-direction: column;
+  }
+  .commentsPanel {
+    width: 100%;
+  }
+  .horizontalActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .actionPillBtn {
+    justify-content: center;
+  }
+}

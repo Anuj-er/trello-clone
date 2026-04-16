@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from '../styles/Board.module.css';
-import { Plus, Star, Zap, Filter, ArrowUpDown, MoreHorizontal, Users, Inbox, CalendarDays, Kanban, LayoutGrid, ChevronDown } from 'lucide-react';
+import { Plus, Star, Zap, Filter, ArrowUpDown, MoreHorizontal, Users, Inbox, CalendarDays, Kanban, LayoutGrid, ChevronDown, LayoutTemplate, X } from 'lucide-react';
 import List from './List';
 import InboxPanel from './InboxPanel';
 import PlannerPanel from './PlannerPanel';
@@ -11,6 +11,17 @@ import ViewsMenu from './ViewsMenu';
 import MemberCard from './MemberCard';
 import { DragDropContext, Droppable } from '@hello-pangea/dnd';
 import { API_URL } from '../lib/config';
+
+const THEME_IMAGES = [
+  'linear-gradient(135deg, #44594c 0%, #768d7e 100%)',
+  'linear-gradient(135deg, #2b1136 0%, #90264e 100%)',
+  'linear-gradient(135deg, #102a43 0%, #243b53 100%)',
+  'linear-gradient(135deg, #323f4b 0%, #52606d 100%)',
+];
+
+const THEME_COLORS = [
+  '#0079bf', '#d29034', '#519839', '#eb5a46', '#a548bb'
+];
 
 function Resizer({ onDrag }) {
   const [dragging, setDragging] = useState(false);
@@ -82,9 +93,24 @@ export default function Board({ boardId }) {
   const [showFilter, setShowFilter] = useState(false);
   const [showViews, setShowViews] = useState(false);
   const [showMemberCard, setShowMemberCard] = useState(false);
+  const [showTheme, setShowTheme] = useState(false);
   const filterBtnRef = useRef(null);
   const viewsBtnRef = useRef(null);
   const memberBtnRef = useRef(null);
+  const themeBtnRef = useRef(null);
+
+  const handleUpdateTheme = async (bg) => {
+    try {
+      await fetch(`${API_URL}/api/boards/${boardId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bgColor: bg })
+      });
+      fetchBoard();
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   const fetchBoard = async () => {
     try {
@@ -231,6 +257,9 @@ export default function Board({ boardId }) {
 
   // Toggle helpers with close animation
   const toggleInbox = () => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+      setShowInbox(true); setShowPlanner(false); setShowBoard(false); return;
+    }
     if (showInbox) {
       if (!showPlanner && !showBoard) return;
       setClosingInbox(true);
@@ -240,6 +269,9 @@ export default function Board({ boardId }) {
     }
   };
   const togglePlanner = () => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+      setShowInbox(false); setShowPlanner(true); setShowBoard(false); return;
+    }
     if (showPlanner) {
       if (!showInbox && !showBoard) return;
       setClosingPlanner(true);
@@ -249,6 +281,9 @@ export default function Board({ boardId }) {
     }
   };
   const toggleBoard = () => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+      setShowInbox(false); setShowPlanner(false); setShowBoard(true); return;
+    }
     if (showBoard) {
       if (!showInbox && !showPlanner) return;
       setClosingBoard(true);
@@ -310,7 +345,7 @@ export default function Board({ boardId }) {
           <div
             className={`${isMulti ? styles.panel : ''} ${styles.boardWrapper} ${closingBoard ? styles.panelClosing : ''}`}
             style={{
-              background: 'linear-gradient(150deg, #594175 0%, #8b5e8b 25%, #a86c8e 50%, #c98d8d 75%, #d4a3a3 100%)'
+              background: board && board.bgColor ? board.bgColor : 'linear-gradient(135deg, #0079bf 0%, #0052cc 100%)'
             }}
           >
             <div className={styles.boardHeader}>
@@ -359,7 +394,46 @@ export default function Board({ boardId }) {
                 <button className={styles.boardIconBtn}><Star size={16} /></button>
                 <button className={styles.boardIconBtn}><ArrowUpDown size={16} /></button>
                 <button className={styles.shareBtn}><Users size={14} /> Share</button>
-                <button className={styles.boardIconBtn}><MoreHorizontal size={16} /></button>
+                <button 
+                  ref={themeBtnRef}
+                  className={styles.boardIconBtn} 
+                  onClick={() => setShowTheme(!showTheme)}
+                  title="Change Theme"
+                >
+                  <MoreHorizontal size={16} />
+                </button>
+                {showTheme && (
+                  <div className={styles.popover} style={{ position: 'absolute', top: 40, right: 12, zIndex: 100, background: '#282e33', padding: 12, borderRadius: 8, width: 280, boxShadow: '0 8px 16px rgba(0,0,0,0.5)', border: '1px solid #738496' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #738496', paddingBottom: 8, marginBottom: 12 }}>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: '#b6c2cf' }}>Board theme</span>
+                      <X size={14} style={{ cursor: 'pointer', color: '#b6c2cf' }} onClick={() => setShowTheme(false)} />
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
+                      {THEME_IMAGES.map((bg, i) => (
+                        <div 
+                          key={i} 
+                          onClick={() => handleUpdateTheme(bg)}
+                          onMouseDown={(e) => e.preventDefault()}
+                          style={{ height: 48, background: bg, borderRadius: 4, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                        >
+                          {board.bgColor === bg && <Check size={16} color="white" />}
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 8 }}>
+                      {THEME_COLORS.map((bg, i) => (
+                        <div 
+                          key={i} 
+                          onClick={() => handleUpdateTheme(bg)}
+                          onMouseDown={(e) => e.preventDefault()}
+                          style={{ height: 32, background: bg, borderRadius: 4, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                        >
+                          {board.bgColor === bg && <Check size={16} color="white" />}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 

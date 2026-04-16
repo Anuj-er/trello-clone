@@ -328,3 +328,38 @@
 .tabBtn.active .tabIcon {
   color: #1d2125;
 }
+
+/* ── Mobile Responsiveness ── */
+@media (max-width: 768px) {
+  .boardHeader {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 8px;
+    gap: 8px;
+  }
+  .boardTitle {
+    font-size: 16px;
+  }
+  .shareBtn {
+    display: none; /* Hide heavy buttons on small horizontal screens */
+  }
+  .listsContainer {
+    padding-bottom: 60px; /* Ensure space for bottom floating tab bar */
+  }
+  .bottomBar {
+    width: 98%;
+    max-width: none;
+    justify-content: space-between;
+    border-radius: 12px;
+  }
+  .tabBtn {
+    padding: 6px 8px;
+    font-size: 10px;
+    flex-direction: column;
+    gap: 4px;
+    white-space: normal;
+    text-align: center;
+    border-radius: 8px;
+    flex: 1; /* evenly spread */
+  }
+}

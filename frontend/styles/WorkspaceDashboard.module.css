@@ -393,3 +393,29 @@
   color: #8c9bab;
   cursor: not-allowed;
 }
+
+/* ── Mobile Responsiveness ── */
+@media (max-width: 768px) {
+  .content {
+    padding: 20px 16px;
+  }
+  .workspaceHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .templateCards, .jiraSection .templateCards {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .boardCards {
+    justify-content: center;
+  }
+  .createBoardPopover {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    z-index: 9999;
+  }
+}
