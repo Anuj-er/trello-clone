@@ -4,18 +4,8 @@ import { AlignLeft, CheckCircle2, CheckSquare, Circle, Clock, Paperclip, Trash2 
 import styles from '../styles/Card.module.css';
 import { Draggable } from '@hello-pangea/dnd';
 import { API_URL } from '../lib/config';
-
-function getDueDateState(dueDate) {
-  if (!dueDate) return null;
-  const now = new Date();
-  const due = new Date(dueDate);
-  const diffHours = (due - now) / (1000 * 60 * 60);
-  if (diffHours < 0) return 'overdue';
-  if (diffHours < 24) return 'dueSoon';
-  return 'normal';
-}
-
 import CardModal from './CardModal';
+import { formatDueDate, getDueDateState } from '../lib/dueDate';
 
 export default function Card({ card, index, listTitle, onCardChange, disableDragging = false }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -148,12 +138,7 @@ export default function Card({ card, index, listTitle, onCardChange, disableDrag
                   {card.dueDate && (
                     <span className={`${styles.badge} ${dueBadgeClass}`}>
                       <Clock size={12} />
-                      <span>
-                        {new Date(card.dueDate).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                        })}
-                      </span>
+                      <span>{formatDueDate(card.dueDate)}</span>
                     </span>
                   )}
                   {hasDescription && (

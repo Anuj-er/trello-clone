@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { Archive, RotateCcw, X } from 'lucide-react';
 import styles from '../styles/ArchivedCardsPanel.module.css';
 import { API_URL } from '../lib/config';
+import { formatDueDate } from '../lib/dueDate';
 
 async function requestJson(url, options = {}) {
   const res = await fetch(url, options);
@@ -18,10 +19,7 @@ async function requestJson(url, options = {}) {
 
 function formatDate(value) {
   if (!value) return null;
-  return new Date(value).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-  });
+  return formatDueDate(value);
 }
 
 export default function ArchivedCardsPanel({ boardId, onClose, anchorRef, onCardsRestored }) {

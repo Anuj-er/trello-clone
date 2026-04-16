@@ -2,6 +2,26 @@ const express = require('express');
 const router = express.Router();
 const prisma = require('../lib/prisma');
 
+function normalizeDueDate(value) {
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+
+  if (typeof value === 'string') {
+    const match = value.match(/^(\d{4}-\d{2}-\d{2})/);
+    if (match) {
+      return new Date(`${match[1]}T00:00:00.000Z`);
+    }
+  }
+
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+
+  return new Date(`${parsed.toISOString().slice(0, 10)}T00:00:00.000Z`);
+}
+
 const cardIncludes = {
   labels: { include: { label: true } },
   members: { include: { user: true } },
@@ -65,7 +85,13 @@ router.put('/:id', async (req, res) => {
       data.title = title.trim();
     }
     if (description !== undefined) data.description = description;
-    if (dueDate !== undefined) data.dueDate = dueDate ? new Date(dueDate) : null;
+    if (dueDate !== undefined) {
+      const normalizedDueDate = normalizeDueDate(dueDate);
+      if (dueDate !== null && dueDate !== '' && !normalizedDueDate) {
+        return res.status(400).json({ error: 'Invalid due date' });
+      }
+      data.dueDate = normalizedDueDate;
+    }
     if (listId !== undefined) data.listId = listId;
     if (position !== undefined) data.position = position;
     if (isArchived !== undefined) data.isArchived = Boolean(isArchived);

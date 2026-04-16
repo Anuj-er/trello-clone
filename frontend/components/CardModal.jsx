@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import styles from '../styles/CardModal.module.css';
 import { API_URL } from '../lib/config';
+import { getDueDateInputValue } from '../lib/dueDate';
 
 async function requestJson(url, options = {}) {
   const res = await fetch(url, options);
@@ -76,7 +77,7 @@ export default function CardModal({ card, listTitle, onClose, onCardChange }) {
   const [titleText, setTitleText] = useState(card.title);
 
   const [showDates, setShowDates] = useState(false);
-  const [newDate, setNewDate] = useState(card.dueDate ? card.dueDate.substring(0, 10) : '');
+  const [newDate, setNewDate] = useState(getDueDateInputValue(card.dueDate));
 
   const [showLabels, setShowLabels] = useState(false);
   const [availableLabels, setAvailableLabels] = useState([]);
@@ -113,7 +114,7 @@ export default function CardModal({ card, listTitle, onClose, onCardChange }) {
     });
     setTitleText(card.title);
     setDescText(card.description || '');
-    setNewDate(card.dueDate ? card.dueDate.substring(0, 10) : '');
+    setNewDate(getDueDateInputValue(card.dueDate));
     setIsEditingTitle(false);
     setIsEditingDesc(false);
     setEditingChecklistId(null);
@@ -138,7 +139,7 @@ export default function CardModal({ card, listTitle, onClose, onCardChange }) {
       setCardData(data);
       if (!isEditingTitle) setTitleText(data.title);
       if (!isEditingDesc) setDescText(data.description || '');
-      setNewDate(data.dueDate ? data.dueDate.substring(0, 10) : '');
+      setNewDate(getDueDateInputValue(data.dueDate));
     } catch (err) {
       console.error(err);
     }
@@ -292,7 +293,7 @@ export default function CardModal({ card, listTitle, onClose, onCardChange }) {
       await requestJson(`${API_URL}/api/cards/${activeCard.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dueDate: value ? new Date(value).toISOString() : null })
+        body: JSON.stringify({ dueDate: value || null })
       });
       setNewDate(value);
       setShowDates(false);

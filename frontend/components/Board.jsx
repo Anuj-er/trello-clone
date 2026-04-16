@@ -12,6 +12,7 @@ import MemberCard from './MemberCard';
 import ArchivedCardsPanel from './ArchivedCardsPanel';
 import { DragDropContext, Droppable } from '@hello-pangea/dnd';
 import { API_URL } from '../lib/config';
+import { isDueWithinDays, isOverdueDate } from '../lib/dueDate';
 
 const THEME_IMAGES = [
   'linear-gradient(135deg, #44594c 0%, #768d7e 100%)',
@@ -551,19 +552,10 @@ export default function Board({ boardId }) {
                         if (f.assignedToMe && (!currentUser?.id || !cardMemberIds.includes(currentUser.id))) return false;
                         // Due dates
                         if (f.noDates && c.dueDate) return false;
-                        if (f.overdue && (!c.dueDate || new Date(c.dueDate) >= now)) return false;
-                        if (f.dueDay) {
-                          const tomorrow = new Date(now.getTime() + 86400000);
-                          if (!c.dueDate || new Date(c.dueDate) < now || new Date(c.dueDate) > tomorrow) return false;
-                        }
-                        if (f.dueWeek) {
-                          const nextWeek = new Date(now.getTime() + 7 * 86400000);
-                          if (!c.dueDate || new Date(c.dueDate) < now || new Date(c.dueDate) > nextWeek) return false;
-                        }
-                        if (f.dueMonth) {
-                          const nextMonth = new Date(now.getTime() + 30 * 86400000);
-                          if (!c.dueDate || new Date(c.dueDate) < now || new Date(c.dueDate) > nextMonth) return false;
-                        }
+                        if (f.overdue && (!c.dueDate || !isOverdueDate(c.dueDate, now))) return false;
+                        if (f.dueDay && (!c.dueDate || !isDueWithinDays(c.dueDate, 1, now))) return false;
+                        if (f.dueWeek && (!c.dueDate || !isDueWithinDays(c.dueDate, 7, now))) return false;
+                        if (f.dueMonth && (!c.dueDate || !isDueWithinDays(c.dueDate, 30, now))) return false;
                         // Labels
                         if (f.noLabels && c.labels && c.labels.length > 0) return false;
                         if (f.labelColors.length > 0) {
