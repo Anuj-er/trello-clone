@@ -74,7 +74,19 @@
   font-size: 16px;
   font-weight: 600;
   color: #5e6c84;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
+}
+
+.demoNote {
+  background: #e9f2ff;
+  border: 1px solid #b3d4ff;
+  color: #09326c;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+  margin-bottom: 16px;
 }
 
 /* ── Form ── */

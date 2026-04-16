@@ -48,6 +48,9 @@ export default function LoginPage() {
         </div>
 
         <div className={styles.title}>Log in to continue</div>
+        <div className={styles.demoNote}>
+          Demo access is enabled. No credentials are required, just click <strong>Log in</strong>. You can also return to the landing page and use <strong>Go to boards</strong>.
+        </div>
 
         {error && <div className={styles.error}>{error}</div>}
 
@@ -56,7 +59,7 @@ export default function LoginPage() {
         <input
           className={styles.input}
           type="email"
-          placeholder="Enter your email"
+          placeholder="Optional demo email"
           value={email}
           onChange={e => setEmail(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleLogin()}

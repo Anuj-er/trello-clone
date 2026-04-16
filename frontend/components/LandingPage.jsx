@@ -2,7 +2,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from '../styles/LandingPage.module.css';
-import { Play, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Play, ChevronDown, ChevronLeft, ChevronRight, Menu, X } from 'lucide-react';
 import { API_URL } from '../lib/config';
 
 const HERO_VIDEO = "/landing/hero-video.mp4";
@@ -96,6 +96,7 @@ export default function LandingPage() {
   const [activeTab, setActiveTab] = useState(1);
   const [testimonialIdx, setTestimonialIdx] = useState(0);
   const [openingBoards, setOpeningBoards] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const videoRef = useRef(null);
 
   // Slow down the hero video
@@ -103,6 +104,17 @@ export default function LandingPage() {
     if (videoRef.current) {
       videoRef.current.playbackRate = 0.6;
     }
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 1024) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   const currentTestimonial = TESTIMONIALS[testimonialIdx];
@@ -137,34 +149,95 @@ export default function LandingPage() {
     }
   };
 
+  const handleNavigateToLogin = () => {
+    setMobileMenuOpen(false);
+    router.push('/login');
+  };
+
+  const handleOpenBoardsFromNav = async () => {
+    setMobileMenuOpen(false);
+    await handleOpenBoards();
+  };
+
+  const handleCloseMobileMenu = () => {
+    setMobileMenuOpen(false);
+  };
+
   return (
     <div className={styles.page}>
       {/* ═══════════ Navigation ═══════════ */}
       <nav className={styles.nav}>
-        <div className={styles.navLeft}>
-          <div className={styles.logo}>
-            <TrelloLogo size={28} />
+        <div className={styles.navInner}>
+          <div className={styles.navLeft}>
+            <div className={styles.logo}>
+              <TrelloLogo size={28} />
+            </div>
+            <div className={styles.navLinks}>
+              <button className={styles.navLink}>Features <ChevronDown size={14} /></button>
+              <button className={styles.navLink}>Solutions <ChevronDown size={14} /></button>
+              <button className={styles.navLink}>Plans <ChevronDown size={14} /></button>
+              <button className={styles.navLink}>Pricing</button>
+              <button className={styles.navLink}>Resources <ChevronDown size={14} /></button>
+            </div>
           </div>
-          <div className={styles.navLinks}>
-            <button className={styles.navLink}>Features <ChevronDown size={14} /></button>
-            <button className={styles.navLink}>Solutions <ChevronDown size={14} /></button>
-            <button className={styles.navLink}>Plans <ChevronDown size={14} /></button>
-            <button className={styles.navLink}>Pricing</button>
-            <button className={styles.navLink}>Resources <ChevronDown size={14} /></button>
+          <div className={styles.navRight}>
+            <button className={styles.boardsBtn} onClick={handleOpenBoards} disabled={openingBoards}>
+              {openingBoards ? 'Opening...' : 'Go to boards'}
+            </button>
+            <button className={styles.loginBtn} onClick={() => router.push('/login')}>Log in</button>
+            <button className={styles.ctaBtn} onClick={() => router.push('/login')}>Get Trello for free</button>
           </div>
-        </div>
-        <div className={styles.navRight}>
-          <button className={styles.boardsBtn} onClick={handleOpenBoards} disabled={openingBoards}>
-            {openingBoards ? 'Opening...' : 'Go to boards'}
+          <button
+            type="button"
+            className={styles.mobileMenuToggle}
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
-          <button className={styles.loginBtn} onClick={() => router.push('/login')}>Log in</button>
-          <button className={styles.ctaBtn} onClick={() => router.push('/login')}>Get Trello for free</button>
+        </div>
+
+        <div className={`${styles.mobileMenu} ${mobileMenuOpen ? styles.mobileMenuOpen : ''}`}>
+          <div className={styles.mobileMenuSection}>
+            <button className={styles.mobileNavLink} onClick={handleCloseMobileMenu}>
+              <span>Features</span>
+              <ChevronDown size={16} />
+            </button>
+            <button className={styles.mobileNavLink} onClick={handleCloseMobileMenu}>
+              <span>Solutions</span>
+              <ChevronDown size={16} />
+            </button>
+            <button className={styles.mobileNavLink} onClick={handleCloseMobileMenu}>
+              <span>Plans</span>
+              <ChevronDown size={16} />
+            </button>
+            <button className={styles.mobileNavLink} onClick={handleCloseMobileMenu}>
+              <span>Pricing</span>
+            </button>
+            <button className={styles.mobileNavLink} onClick={handleCloseMobileMenu}>
+              <span>Resources</span>
+              <ChevronDown size={16} />
+            </button>
+          </div>
+
+          <div className={styles.mobileMenuSection}>
+            <button className={styles.mobileBoardsBtn} onClick={handleOpenBoardsFromNav} disabled={openingBoards}>
+              {openingBoards ? 'Opening...' : 'Go to boards'}
+            </button>
+            <button className={styles.mobileLoginBtn} onClick={handleNavigateToLogin}>Log in</button>
+            <button className={styles.mobileCtaBtn} onClick={handleNavigateToLogin}>Get Trello for free</button>
+          </div>
         </div>
       </nav>
 
       {/* Announcement */}
       <div className={styles.announcement}>
         Accelerate your teams&apos; work with AI features 🤖 now available for all Premium and Enterprise! <a href="#">Learn more.</a>
+      </div>
+
+      <div className={styles.demoBanner}>
+        Demo mode is enabled: no credentials are required. Click <strong>Log in</strong> to enter instantly, or use <strong>Go to boards</strong> in the navbar to jump straight into the app.
       </div>
 
       {/* ═══════════ Hero ═══════════ */}
